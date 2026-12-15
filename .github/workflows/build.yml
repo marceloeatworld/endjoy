@@ -59,6 +59,8 @@ jobs:
             runner: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
             bun: bun-linux-arm64
+            # linuxdeploy fails on this runner, so no AppImage for arm64.
+            bundles: --bundles deb,rpm
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     steps:
@@ -104,7 +106,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tauriScript: bun run tauri
-          args: --config src-tauri/tauri.release.conf.json
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.bundles }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: endjoy ${{ github.ref_name }}
           releaseBody: The installers are not signed yet. See the README for how to open them.

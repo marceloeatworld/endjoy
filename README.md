@@ -13,7 +13,8 @@ Download the installer for your system from the [Releases](../../releases) page:
 | Windows | `endjoy_<version>_x64-setup.exe` or the `.msi` |
 | macOS, Apple Silicon | `endjoy_<version>_aarch64.dmg` |
 | macOS, Intel | `endjoy_<version>_x64.dmg` |
-| Linux | `.deb`, `.rpm` or `.AppImage` (x64 and arm64) |
+| Linux x64 | `.deb`, `.rpm` or `.AppImage` |
+| Linux arm64 | `.deb` or `.rpm`, from the next release on |
 
 The installers aren't signed yet, so your system warns before the first start:
 
