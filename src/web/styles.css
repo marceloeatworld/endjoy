@@ -1,0 +1,1882 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f5f2, #17181a);
+  --panel: light-dark(#ffffff, #212326);
+  --text: light-dark(#1c1d1f, #e8e8e6);
+  --muted: light-dark(#6b6d72, #9a9ca1);
+  --line: light-dark(#dedcd6, #33363a);
+  --accent: light-dark(#2f6f4f, #7fc8a0);
+  --warn: light-dark(#9a6200, #e6b450);
+  --danger: light-dark(#b3372b, #f08c80);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: 100dvh;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+aside header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+aside header h1 {
+  flex: 1;
+}
+
+main {
+  min-width: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main > .conversation {
+  flex: 1;
+  min-height: 0;
+}
+
+main > .empty {
+  padding: 32px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.status {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status.on {
+  color: var(--accent);
+}
+
+ul {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+}
+
+li.selected {
+  background: var(--panel);
+  outline: 1px solid var(--line);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+button.row strong,
+button.row code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.quiet {
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+code {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+form {
+  display: flex;
+  gap: 6px;
+}
+
+input,
+textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+textarea {
+  resize: none;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.conversation > header {
+  display: flex;
+  /* The actions go to a second line instead of pushing the title out of view. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.conversation > header h2 {
+  margin: 0;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.events {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.events p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  align-self: flex-end;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.assistant {
+  max-width: 80ch;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Markdown in replies: paragraphs, lists, code and tables. */
+.assistant > :first-child,
+.assistant > .by + * {
+  margin-top: 0;
+}
+
+.assistant > :last-child {
+  margin-bottom: 0;
+}
+
+.assistant p,
+.assistant ul,
+.assistant ol {
+  margin: 0 0 8px;
+}
+
+.assistant ul,
+.assistant ol {
+  padding-left: 22px;
+}
+
+.assistant h1,
+.assistant h2,
+.assistant h3,
+.assistant h4 {
+  margin: 12px 0 6px;
+  font-size: 1em;
+}
+
+.assistant code {
+  font-size: 0.9em;
+  color: inherit;
+  background: var(--line);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.assistant pre {
+  max-height: none;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--line);
+  border-radius: 6px;
+  color: inherit;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.assistant pre code {
+  padding: 0;
+  background: none;
+}
+
+.assistant table {
+  border-collapse: collapse;
+  margin: 0 0 8px;
+}
+
+.assistant th,
+.assistant td {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  text-align: left;
+}
+
+/* A workflow's Run and Run once as go on a line of their own. */
+.workflows li {
+  flex-wrap: wrap;
+}
+
+.workflows li > .toolbar {
+  flex-basis: 100%;
+  padding: 0 0 6px 10px;
+}
+
+/* A small menu of buttons that opens under its summary. */
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu > div {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  margin-top: 4px;
+  white-space: nowrap;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 15%);
+}
+
+/* Rename and Delete of the open file, under its header. */
+.fileAction {
+  flex-wrap: wrap;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* An image of the project, and an HTML page shown as a browser would. */
+.imageView {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 20px;
+  overflow: auto;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--text) 6%, transparent) 0 25%, transparent 0 50%) 0 0 / 20px 20px;
+}
+
+.imageView img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.pagePreview {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: white;
+}
+
+/* A doc or Markdown file shown formatted. */
+.rendered {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 28px;
+  overflow: auto;
+  line-height: 1.6;
+}
+
+.rendered > * {
+  max-width: 760px;
+}
+
+.rendered pre {
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+/* Undo the app's own list, heading, input and link styles inside a doc. */
+.rendered h1,
+.rendered h2,
+.rendered h3,
+.rendered h4 {
+  margin: 1.2em 0 0.5em;
+  color: var(--text);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.rendered h1 {
+  font-size: 1.6em;
+}
+
+.rendered h2 {
+  font-size: 1.3em;
+}
+
+.rendered h3 {
+  font-size: 1.1em;
+}
+
+.rendered > :first-child {
+  margin-top: 0;
+}
+
+.rendered ul {
+  list-style: disc;
+}
+
+.rendered ol {
+  list-style: decimal;
+}
+
+.rendered ul,
+.rendered ol {
+  margin: 0 0 1em;
+  padding-left: 24px;
+}
+
+.rendered li {
+  display: list-item;
+}
+
+/* GitHub task lists: a checkbox at the start of the item, no bullet. */
+.rendered li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -20px;
+}
+
+.rendered input[type='checkbox'] {
+  width: auto;
+  margin: 0 6px 0 0;
+}
+
+.rendered a {
+  color: var(--accent);
+}
+
+.rendered code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  font-size: 0.9em;
+}
+
+.rendered pre code {
+  padding: 0;
+  background: none;
+}
+
+.rendered table {
+  margin: 0 0 1em;
+  border-collapse: collapse;
+}
+
+.rendered th,
+.rendered td {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+}
+
+/* The code editor of a project file fills the pane beside the tree. */
+.codeEditor {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A doc's text beside its comment threads. */
+.docBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.comments {
+  flex: none;
+  width: 300px;
+  padding: 10px 12px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+
+.comments .thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.comments .thread.resolved {
+  opacity: 0.6;
+}
+
+.comments blockquote {
+  flex: 1;
+  margin: 0;
+  padding-left: 8px;
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.comments p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.comments form:not(.thread) {
+  display: flex;
+  gap: 6px;
+}
+
+.comments form input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A doc's earlier versions, above the editor. */
+.versions {
+  display: flex;
+  gap: 16px;
+  max-height: 40vh;
+  padding: 10px 20px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.versions ul {
+  flex: none;
+  margin: 0;
+}
+
+.versions pre {
+  white-space: pre-wrap;
+}
+
+/* Find in project: each found line under its path. */
+.found button.row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.found code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Scheduled panel: each workflow over its buttons. */
+.scheduled li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* A collection's name above its workflows. */
+.collection {
+  margin: 10px 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Saved presets, a row of their own in the agent bar. */
+.presets {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presets form {
+  display: flex;
+  gap: 6px;
+}
+
+.presetList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presetList li {
+  padding: 4px 0;
+}
+
+/* "Send after another conversation finishes", above the message box. */
+.when {
+  padding: 4px 20px 0;
+}
+
+/* A long paste inside a sent message, folded under its name. */
+.pasted {
+  margin: 6px 0;
+  font-size: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.pasted summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+/* A short reading of a step's input beside its name: its command or file. */
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  max-width: 80ch;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tool,
+.approval {
+  max-width: 80ch;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.approval {
+  border-color: var(--warn);
+}
+
+pre {
+  margin: 8px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.badge {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.badge.working,
+.badge.watching,
+.badge.running {
+  color: var(--accent);
+}
+
+.badge.needs-input,
+.badge.out-of-usage,
+.badge.pending {
+  color: var(--warn);
+}
+
+.badge.failed,
+.badge.denied {
+  color: var(--danger);
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.toolbar {
+  display: flex;
+  gap: 6px;
+}
+
+select {
+  min-width: 0;
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.conversation > header h2 {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue {
+  padding: 10px 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.queue ol {
+  margin: 0;
+  padding-left: 20px;
+  max-height: 140px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.queue li {
+  display: list-item;
+}
+
+.queue li span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+button.inbox {
+  text-align: left;
+}
+
+button.inbox.selected {
+  outline: 1px solid var(--accent);
+}
+
+strong.unread::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.agents {
+  display: flex;
+  gap: 6px;
+  padding: 0 20px 10px;
+}
+
+.agents button.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.conversation > .agents {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.conversation > .agents + .composer {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.conversation > header select {
+  flex: none;
+}
+
+.badge.by {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.agents {
+  flex-wrap: wrap;
+}
+
+.agents select {
+  flex: none;
+  max-width: 220px;
+}
+
+.composer {
+  flex-wrap: wrap;
+}
+
+.chips {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.user .chip {
+  display: inline-block;
+  margin: 4px 4px 0 0;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.question button.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.suggestions button {
+  text-align: left;
+}
+
+.toolbar button.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tree {
+  margin: 0;
+}
+
+.tree .tree {
+  margin-left: 14px;
+}
+
+.tree li {
+  display: block;
+}
+
+.tree button.row {
+  width: 100%;
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+}
+
+.treeRow .row {
+  flex: 1;
+  min-width: 0;
+}
+
+.treeRow .unpin {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.menu.small summary {
+  padding: 0 6px;
+  border: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.treeForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px 14px;
+  font-size: 13px;
+}
+
+.treeForm input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A heading with an action at its right end. */
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linkButton {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.notice {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+/* Where dropped files would land. */
+.dropping {
+  border-radius: 6px;
+  outline: 2px dashed var(--accent);
+}
+
+.tree button.row.selected {
+  color: var(--accent);
+}
+
+.editor {
+  flex: 1;
+  margin: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  outline: none;
+}
+
+.toolbar {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Find in doc. */
+.findBar {
+  align-items: flex-start;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.findRows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.findRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.findRow input:not([type]) {
+  flex: 0 1 260px;
+}
+
+.findCount {
+  min-width: 80px;
+}
+
+.findBar .check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rendered:focus {
+  outline: none;
+}
+
+::highlight(find) {
+  background-color: light-dark(#f3e08a, #6b5a12);
+}
+
+::highlight(find-current) {
+  background-color: light-dark(#f0a040, #b5651d);
+}
+
+/* Matches marked under the doc's text area: the area is see-through, and its
+   copy of the text below is invisible except for the marks. */
+.textLayer {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.textLayer .editor {
+  position: relative;
+  background: transparent;
+}
+
+.textLayer .textMarks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+
+.textMarks mark {
+  border-radius: 2px;
+  background: light-dark(#f3e08a, #6b5a12);
+  color: transparent;
+}
+
+.textMarks mark.current {
+  background: light-dark(#f0a040, #b5651d);
+}
+
+.diff {
+  flex: 1;
+  margin: 0;
+  padding: 16px 20px;
+  max-height: none;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--text);
+}
+
+.diff .added {
+  color: var(--accent);
+}
+
+.diff .removed {
+  color: var(--danger);
+}
+
+.diff .hunk {
+  color: var(--muted);
+}
+
+.badge.new {
+  color: var(--accent);
+}
+
+.badge.deleted {
+  color: var(--danger);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Inputs grow to fill a row; in this column that made the title box tall. */
+.form > input {
+  flex: none;
+}
+
+.form input[type='number'] {
+  flex: none;
+  width: 80px;
+}
+
+.form input[type='checkbox'] {
+  flex: none;
+}
+
+.processes li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.processes code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.preview {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.conversation > header a {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.usage {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.pair {
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.pair form {
+  flex-direction: column;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  font-size: 28px;
+  letter-spacing: 0.12em;
+}
+
+.code .badge {
+  display: block;
+  font-family: system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+span.row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The Back button only exists on narrow screens, where one pane shows at a time. */
+.back {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .layout main,
+  .layout.main-open aside {
+    display: none;
+  }
+
+  .layout.main-open main {
+    display: flex;
+  }
+
+  .back {
+    display: block;
+    align-self: flex-start;
+    margin: 8px 12px 0;
+  }
+
+  aside {
+    border-right: 0;
+  }
+
+  .conversation > header {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+
+  /* The title gets a line of its own, above the buttons. */
+  .conversation > header h2 {
+    flex-basis: 100%;
+  }
+
+  .events,
+  .form {
+    padding: 12px;
+  }
+
+  .composer,
+  .conversation > .agents {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .user,
+  .assistant,
+  .tool,
+  .approval {
+    max-width: 100%;
+  }
+}
+
+/* The sections of a project, as one row of tabs. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  flex: 1;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tabs button.selected {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+/* The list a picker shows above the message box. Enter or Tab takes the first row. */
+.picks {
+  flex-basis: 100%;
+  max-height: 220px;
+  margin: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.picks li {
+  display: block;
+}
+
+.picks button.row {
+  width: 100%;
+  padding: 6px 10px;
+}
+
+.picks button.row.selected {
+  background: var(--bg);
+}
+
+.picks .badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The workflow gallery. */
+.gallery {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 24px 48px;
+  overflow: auto;
+}
+
+.galleryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.gallery > input {
+  width: 100%;
+  max-width: 480px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.chips button {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.shelf h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards .card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.card p {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cardTitle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.galleryDetail {
+  max-width: 760px;
+}
+
+.galleryDetail .rendered {
+  padding: 0;
+}
+
+.galleryNotice {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.galleryDetail h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+/* The lightning bolt of an agent or preset set to a speed above Standard. */
+.speedMark {
+  margin-left: 4px;
+  vertical-align: -1px;
+  color: light-dark(#b7791f, #f0b44c);
+}
+
+/* Signing in to a saved account from the Accounts panel. */
+.signIn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.signIn form {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
+}
+
+/* The formatting bar above a doc's text. */
+.docEdit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.formatBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.formatBar button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.formatBar select {
+  flex: none;
+  width: auto;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.formatBar .formatBold {
+  font-weight: 700;
+}
+
+.formatBar .formatItalic {
+  font-style: italic;
+}
+
+.formatBar .formatStrike {
+  text-decoration: line-through;
+}
+
+/* Tools agents built: the list and an open tool. */
+.tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools .row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.tools .row > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toolKey {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--muted);
+  color: #fff;
+  font-weight: 700;
+}
+
+.toolState {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.toolState.running::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #2f9e44;
+  content: '';
+}
+
+.toolState.failed,
+.toolState.broken {
+  color: var(--danger);
+}
+
+.toolMessage {
+  padding: 16px 20px;
+}
+
+.toolMessage pre {
+  white-space: pre-wrap;
+}
+
+.toolIdeas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toolOutput {
+  flex: none;
+  max-height: 35%;
+  margin: 0;
+  padding: 10px 16px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+/* Your tools: each project's tools as keys after its name. */
+.toolShelf h3 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.toolKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  width: 110px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.toolCard strong {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolCard.newTool .toolKey {
+  background: none;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+
+/* The tool gallery's ideas. */
+.toolIdeaCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toolIdeaCards li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.toolIdeaCards p {
+  margin: 4px 0 8px;
+}
+
+.toolIdeaCards blockquote {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+/* In place of the message box on a View only device. */
+.composer.viewOnly {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* A paired device's level, beside its name in Devices. */
+.levelPick {
+  flex: none;
+  width: auto;
+}
+
+/* Do not disturb, in the header: quiet like the buttons beside it. */
+.quietMenu {
+  flex: none;
+  width: auto;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.quietMenu.on {
+  color: var(--warn);
+}
+
+/* Add an account: one field per line, the API key fields included. */
+.accountForm {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.accountForm button,
+.accountForm select {
+  align-self: flex-start;
+}
+
+/* Settings > Keyboard shortcuts: action on the left, keys on the right. */
+.shortcutList {
+  margin: 0 0 0.75rem;
+}
+.shortcutList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.shortcutList dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.shortcutList dt .hint {
+  display: block;
+}
+.shortcutList dt .hint.error {
+  color: var(--danger);
+}
+.shortcutList button.recording kbd {
+  outline: 2px solid var(--accent);
+}
+
+/* The search above a project's conversation list. */
+.listSearch {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* A conversation's colored label, in the list and its header. */
+.label {
+  display: inline-block;
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: light-dark(#1d1d1f, #f5f5f7);
+  background: color-mix(in srgb, var(--label) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--label) 70%, transparent);
+}
+.label.red { --label: #e5484d; }
+.label.orange { --label: #f76b15; }
+.label.yellow { --label: #e2b203; }
+.label.green { --label: #30a46c; }
+.label.blue { --label: #0090ff; }
+.label.purple { --label: #8e4ec6; }
+.label.gray { --label: #8b8d98; }
+
+/* Picking several conversations: the bar of actions, and checked rows. */
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+}
+.row.picking::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.row.picking.checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Compact rows: a dot for the status before the title. */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.dot.working,
+.dot.watching {
+  background: var(--accent);
+  opacity: 1;
+}
+.dot.needs-input,
+.dot.out-of-usage {
+  background: var(--warn);
+  opacity: 1;
+}
+.dot.failed {
+  background: var(--danger);
+  opacity: 1;
+}
+.listView {
+  align-items: center;
+}
+button.row.compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+button.row.compact .label {
+  margin-left: 0.4em;
+  flex: none;
+}
+
+/* Above the message box: a pasted token, offered as a project secret. */
+.secretOffer {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+}
+.secretOffer input {
+  width: 14em;
+  font-family: ui-monospace, monospace;
+}
+.secretValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.secretValue code {
+  overflow-wrap: anywhere;
+}
+
+/* Sticky notes: in a conversation above the reply they are about, and in Notes. */
+.noteStack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.stickyNote {
+  position: relative;
+  max-width: 40em;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: light-dark(#fff4bf, #4a4018);
+  color: light-dark(#3a3000, #fff3c4);
+}
+.stickyNote blockquote {
+  margin: 0 1.2em 4px 0;
+  padding-left: 6px;
+  border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  font-size: 12px;
+  white-space: pre-wrap;
+  opacity: 0.85;
+}
+.stickyNote textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.noteRemove {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: inherit;
+}
+.noteFooter {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.noteFooter button {
+  color: inherit;
+}
+.notesList .stickyNote {
+  margin-bottom: 6px;
+}
+.selectionBar {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+/* Importing past Claude Code and Codex conversations, at the foot of the list. */
+.importPast {
+  margin-top: 8px;
+}
+.importPast.row {
+  display: flex;
+  justify-content: space-between;
+}
+.importPast ul {
+  max-height: 40vh;
+  overflow: auto;
+  padding-left: 0;
+  list-style: none;
+}
+.importPast li {
+  margin: 4px 0;
+}
+::highlight(endjoy-note) {
+  background-color: light-dark(#ffe98a, #6b5a12);
+  color: inherit;
+}
+.danger {
+  color: light-dark(#b00020, #ff8a8a);
+}
+.confirmDelete {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}

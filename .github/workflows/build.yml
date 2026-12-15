@@ -1,0 +1,112 @@
+# Checks the code, then builds the desktop installers on every platform.
+# Every run keeps the installers as workflow artifacts. A tag such as v0.1.0
+# also creates a draft GitHub release with them attached, versioned from the tag.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run build
+
+  desktop:
+    needs: check
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            bun: bun-windows-x64
+            ext: .exe
+          - name: macOS Apple Silicon
+            runner: macos-latest
+            target: aarch64-apple-darwin
+            bun: bun-darwin-arm64
+          - name: macOS Intel
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bun: bun-darwin-x64
+          # 22.04 keeps the glibc requirement low, so the Linux builds run on
+          # older distributions too.
+          - name: Linux x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bun: bun-linux-x64
+          - name: Linux arm64
+            runner: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            bun: bun-linux-arm64
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install the Linux libraries Tauri needs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - run: bun install --frozen-lockfile
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          bun -e '
+            const file = "src-tauri/tauri.conf.json";
+            const config = await Bun.file(file).json();
+            config.version = process.env.VERSION.replace(/^v/, "");
+            await Bun.write(file, JSON.stringify(config, null, 2));
+          '
+
+      - name: Build the web client
+        run: bun run build
+
+      # Tauri ships the daemon beside the app and expects its file name to end
+      # with the target triple.
+      - name: Build the daemon
+        run: bun build --compile --target=${{ matrix.bun }} src/daemon/main.ts --outfile src-tauri/binaries/endjoy-daemon-${{ matrix.target }}${{ matrix.ext }}
+
+      - name: Build the installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: bun run tauri
+          args: --config src-tauri/tauri.release.conf.json
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: endjoy ${{ github.ref_name }}
+          releaseBody: The installers are not signed yet. See the README for how to open them.
+          releaseDraft: true
+          uploadWorkflowArtifacts: true

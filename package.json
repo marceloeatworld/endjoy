@@ -1,0 +1,45 @@
+{
+  "name": "endjoy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "daemon": "bun --watch src/daemon/main.ts",
+    "web": "vite",
+    "daemon:compile": "bun build --compile src/daemon/main.ts --outfile src-tauri/binaries/endjoy-daemon-x86_64-unknown-linux-gnu",
+    "desktop": "bun run daemon:compile && nix develop -c cargo run --manifest-path src-tauri/Cargo.toml",
+    "desktop:build": "bun run build && bun run daemon:compile && nix develop -c cargo build --release --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol && rm -rf src-tauri/target/release/client && cp -r dist src-tauri/target/release/client",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^2.12.0",
+    "@anthropic-ai/claude-agent-sdk": "^0.3.333",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.96.0",
+    "tsrs": "^7.1.0-beta.tsrs2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
